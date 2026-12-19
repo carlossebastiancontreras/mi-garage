@@ -1,6 +1,8 @@
 package io.github.carlossebastiancontreras.migarage;
 
 
+import com.google.androidbrowserhelper.playbilling.digitalgoods.DigitalGoodsRequestHandler;
+
 
 public class DelegationService extends
         com.google.androidbrowserhelper.trusted.DelegationService {
@@ -8,6 +10,9 @@ public class DelegationService extends
     public void onCreate() {
         super.onCreate();
 
+        
+            registerExtraCommandHandler(new PurchaseAcknowledger());
+            registerExtraCommandHandler(new DigitalGoodsRequestHandler(getApplicationContext()));
         
     }
 }
