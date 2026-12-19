@@ -113,6 +113,13 @@ textarea{min-height:80px}
 <div class="dlgbar"><button type="button" class="ghost" id="borrar" hidden>Eliminar</button><button class="pri" id="guardar" style="flex:1">Guardar</button></div>
 </form></dialog>
 
+<dialog id="pago"><form method="dialog">
+<div class="dlgbar"><h3>Versión completa</h3><button class="ghost" value="x">Cerrar</button></div>
+<p id="pagoTxt"></p>
+<div class="btns" id="pagoBtns"></div>
+<p class="note" id="pagoNote"></p>
+</form></dialog>
+
 <div id="ctl" role="dialog" aria-label="Modo control"></div>
 <div id="zoom"><button type="button" id="zc">Cerrar</button><img alt="Documento ampliado" id="zi"></div>
 <div id="toast" role="status"></div>
@@ -128,6 +135,39 @@ veh:[['nombre','Nombre (ej. Moto roja)','text'],['tipo','Tipo','select',['Moto',
 lic:[['numero','Número de licencia','text'],['clase','Clase (ej. A2, B)','text'],['emision','Fecha de emisión','date'],['vence','Próximo control (vencimiento)','date'],['notas','Notas','textarea']],
 doc:[['vehiculo','Vehículo','veh'],['tipo','Documento','select',DOCT],['numero','Número o póliza','text'],['emision','Fecha de emisión','date'],['vence','Fecha de vencimiento','date'],['notas','Notas','textarea']],
 man:[['vehiculo','Vehículo','veh'],['tipo','Tipo de trabajo','select',MANT],['fecha','Fecha','date'],['km','Kilometraje','number'],['taller','Taller o quién lo hizo','text'],['costo','Costo ($)','number'],['detalle','Qué se hizo','textarea'],['proxFecha','Próxima vez: fecha','date'],['proxKm','Próxima vez: a los km','number']]};
+/* ---------- versión gratis / completa (Google Play Billing) ---------- */
+const FREE_DOCS=2,SKU='mi_garage_completo',PLAY_BILLING='https://play.google.com/billing';
+const PLAY_URL='https://play.google.com/store/apps/details?id=io.github.carlossebastiancontreras.migarage';
+const PRO={on:localStorage.getItem('mg_pro')==='1',svc:null,precio:''};
+const setPro=v=>{PRO.on=!!v;localStorage.setItem('mg_pro',v?'1':'0')};
+async function proInit(){
+ if(!('getDigitalGoodsService' in window))return;
+ try{PRO.svc=await window.getDigitalGoodsService(PLAY_BILLING)}catch(e){PRO.svc=null;return}
+ if(!PRO.svc)return;
+ try{const l=await PRO.svc.listPurchases();setPro(l.some(p=>p.itemId===SKU))}catch(e){}
+ try{const[d]=await PRO.svc.getDetails([SKU]);if(d)PRO.precio=new Intl.NumberFormat('es-CL',{style:'currency',currency:d.price.currency}).format(d.price.value)}catch(e){}
+ if(ready)render()}
+const limiteDocs=()=>!PRO.on&&S.doc.length>=FREE_DOCS;
+function pago(motivo){
+ const t=$('pagoTxt'),b=$('pagoBtns');$('pagoNote').textContent='';
+ const intro=motivo?`La versión gratis guarda hasta ${FREE_DOCS} documentos y ya tienes ${S.doc.length}. `:'';
+ if(PRO.on){t.textContent='Ya tienes la versión completa. Gracias por apoyar Mi garage.';b.innerHTML=''}
+ else if(PRO.svc){t.textContent=intro+`Con un solo pago${PRO.precio?' de '+PRO.precio:''} desbloqueas documentos sin límite para siempre. No es una suscripción.`;
+  b.innerHTML=`<button type="button" class="pri" id="comprar">Desbloquear todo${PRO.precio?' · '+PRO.precio:''}</button><button type="button" class="ghost" id="restaurarCompra">Ya lo compré</button>`}
+ else{t.textContent=intro+'Para desbloquear documentos sin límite, instala Mi garage desde Google Play y compra la versión completa ahí. Si al abrir la app no ves tus datos, haz un respaldo aquí y restáuralo en la app.';
+  b.innerHTML=`<a class="pri" style="display:inline-block;padding:12px 16px;border-radius:12px;text-decoration:none" href="${PLAY_URL}" target="_blank" rel="noopener">Abrir Google Play</a>`}
+ $('pago').showModal()}
+async function comprar(){const note=$('pagoNote');
+ try{const r=new PaymentRequest([{supportedMethods:PLAY_BILLING,data:{sku:SKU}}],{total:{label:'Total',amount:{currency:'CLP',value:'0'}}});
+  const res=await r.show();await res.complete('success');
+  setPro(1);try{await PRO.svc.listPurchases()}catch(e){}
+  $('pago').close();render();toast('Listo, ya tienes la versión completa')}
+ catch(e){note.textContent=e?.name==='AbortError'?'Compra cancelada.':'No se pudo completar la compra. Intenta de nuevo.'}}
+async function restaurarCompra(){const note=$('pagoNote');note.textContent='Buscando tu compra…';
+ try{const l=await PRO.svc.listPurchases();if(l.some(p=>p.itemId===SKU)){setPro(1);$('pago').close();render();toast('Compra recuperada')}else note.textContent='No encontramos una compra con esta cuenta de Google.'}
+ catch(e){note.textContent='No se pudo revisar la compra. Intenta de nuevo.'}}
+const proTxt=()=>PRO.on?'Tienes la versión completa: documentos sin límite.':`Versión gratis: llevas ${Math.min(S.doc.length,FREE_DOCS)} de ${FREE_DOCS} documentos. Las mantenciones y los vehículos no tienen límite.`;
+
 const COL={veh:'vehiculos',doc:'documentos',man:'mantenciones',lic:'documentos'};
 const NAME={veh:'vehículo',doc:'documento',man:'mantención',lic:'licencia de conducir'};
 const S={veh:[],doc:[],man:[]},st={view:'inicio',filtro:''};
@@ -186,6 +226,7 @@ function render(){
   <h2>Tus vehículos</h2><div class="vgrid">${vf.map(vehCard).join('')}</div>
   <h2>Avisos en el celular</h2><div class="item"><p>Para recibir avisos aunque no abras la app, descarga un archivo de calendario con tus vencimientos y próximas mantenciones. Al abrirlo en el celular se agregan a tu calendario con aviso 30 días, 7 días y 1 día antes.</p><div class="btns"><button class="pri" id="ics">Agregar al calendario</button></div><p class="note" id="icsNote"></p></div>
   <div class="item" style="margin-top:10px"><p>${notifTxt()}</p><div class="btns">${'Notification' in window&&Notification.permission==='default'?'<button class="pri" id="notif">Activar avisos</button>':''}</div></div>
+  <h2>Mi garage</h2><div class="item"><p>${proTxt()}</p>${PRO.on?'':'<div class="btns"><button class="pri" data-pro="1">Desbloquear todo</button></div>'}</div>
   <h2>Respaldo</h2><div class="item"><p>Tus datos y fotos se guardan solo en este celular. Haz un respaldo de vez en cuando y guárdalo en Drive, iCloud o envíatelo por WhatsApp. Si cambias de celular o borras el navegador, lo restauras desde aquí.</p><div class="btns"><button class="pri" id="bk">Hacer respaldo</button><label class="up">Restaurar respaldo<input type="file" id="rs" accept=".json,application/json"></label></div><p class="note" id="bkNote"></p></div>`;
  const L=lic();
  const ds=S.doc.filter(d=>!isLic(d)&&pasaFiltro(d)).sort((a,b)=>(a.vence||'9').localeCompare(b.vence||'9'));
@@ -203,6 +244,7 @@ function abrir(k,id,pre){
  if(!db){toast('Sin conexión al almacenamiento');return}
  if((k==='doc'||k==='man')&&!S.veh.length){k='veh'}
  if(k==='lic')id=lic()?'licencia':null;
+ if((k==='doc'||k==='lic')&&!id&&limiteDocs()){pago(1);return}
  const x=id?{...(k==='lic'?S.doc:S[k]).find(z=>z.id===id)}:{...(pre||{})};
  if(!id){if((k==='doc'||k==='man')&&!x.vehiculo)x.vehiculo=st.filtro||S.veh[0]?.id||'';if(k==='man'&&!x.fecha)x.fecha=iso(hoy());if(k==='man'&&!x.km&&vobj(x.vehiculo)?.km)x.km=vobj(x.vehiculo).km}
  form={k,id:id||null,x,fotos:[...(x.fotos||[])],borrar:0};
@@ -362,6 +404,7 @@ addEventListener('appinstalled',()=>{instEv=null;$('inst').hidden=true});
 
 document.addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t)return;
  if(t.id==='bk')respaldo();else if(t.id==='rsOk')restaurar();
+ else if(t.dataset.pro)pago(0);else if(t.id==='comprar')comprar();else if(t.id==='restaurarCompra')restaurarCompra();
  else if(t.id==='notif'){try{await Notification.requestPermission()}catch(e){}render();localStorage.removeItem('mg-aviso');avisar()}
  else if(t.id==='instBtn'&&instEv){instEv.prompt();await instEv.userChoice.catch(()=>0);instEv=null;inst()}});
 document.addEventListener('change',e=>{if(e.target.id==='rs'&&e.target.files[0])leerRespaldo(e.target.files[0])});
@@ -370,6 +413,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 navigator.storage?.persist?.().catch(()=>{});
 inst();
 cargar().catch(()=>{loadMsg='No se pudo abrir el almacenamiento del celular. Si estás en modo incógnito, ábrela en una ventana normal.';render()});
+proInit();
 }
 </script>
 </body>
