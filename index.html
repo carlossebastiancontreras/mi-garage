@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d7261e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi garage">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Mi garage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111418);--card:light-dark(#f3f4f6,#1b2027);--ink:light-dark(#14171c,#eef0f3);--mute:light-dark(#5b6470,#9aa4b0);
+--line:light-dark(#dde1e6,#2c333d);--red:#d7261e;--steel:light-dark(#2f4a5c,#9fc3d9);--warn:light-dark(#b45309,#f59e0b);--ok:light-dark(#2f4a5c,#9fc3d9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:26px;margin:24px 0 10px}h3{font-size:21px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--card);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pri{background:var(--red);color:#fff}
+.ghost{background:none;border:1px solid var(--line)}
+header{background:var(--red);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 14px}
+#inst{max-width:760px;margin:12px auto 0;padding:14px 16px;background:var(--card);border-radius:14px;display:grid;gap:8px;width:calc(100% - 32px)}#inst p{margin:0}
+header .row{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:760px;margin:auto}
+header p{margin:2px 0 0;opacity:.9;font-size:15px}
+main{max-width:760px;margin:auto;padding:0 16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.chips button{flex:none;min-height:38px;border-radius:99px;padding:0 14px;border:1px solid var(--line);background:none}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border-radius:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--mute)}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--red)}
+.list{display:grid;gap:10px}
+.item{background:var(--card);border-radius:14px;padding:14px;display:grid;gap:6px}
+.item .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.item p{margin:0;color:var(--mute);font-size:15px}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;flex:none}
+.t-bad{background:var(--red);color:#fff}.t-warn{background:var(--warn);color:#fff}.t-ok{border:1px solid var(--steel);color:var(--steel)}.t-none{border:1px solid var(--line);color:var(--mute)}
+.alert{border-left:6px solid var(--red)}.alert.w{border-left-color:var(--warn)}
+.vgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.veh{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:10px}
+.plate{display:inline-block;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;letter-spacing:.06em;background:#fff;color:#111;border:2px solid #111;border-radius:6px;padding:0 10px}
+.facts{display:grid;gap:4px;font-size:15px}.facts b{font-weight:600}
+.facts span{color:var(--mute)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs img,.thumbs .pdf{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:600;background:var(--bg)}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.slot{border:2px dashed var(--line);border-radius:12px;padding:8px;display:grid;gap:6px;justify-items:center;text-align:center;font-size:14px;font-weight:600;color:var(--mute)}.slot img{width:100%;aspect-ratio:1.58;object-fit:cover;border-radius:8px}.slot .pdf{width:100%;aspect-ratio:1.58;display:grid;place-items:center;background:var(--card);border-radius:8px}.up{border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}.up input{position:absolute;opacity:0;width:1px;height:1px}
+.empty{padding:28px 16px;text-align:center;color:var(--mute);background:var(--card);border-radius:14px}
+.note{font-size:14px;color:var(--mute);margin:8px 0}
+.fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:6;border-radius:99px;min-height:56px;padding:0 22px;box-shadow:0 6px 18px #0004}
+dialog{border:0;padding:0;width:min(560px,100vw);max-height:92vh;border-radius:18px 18px 0 0;margin:auto auto 0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog form{padding:18px 16px 22px;display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px;font-weight:400}
+textarea{min-height:80px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dlgbar{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+#ctl{position:fixed;inset:0;background:#0d0f12;color:#fff;z-index:20;overflow:auto;display:none;padding:16px 16px 40px}
+#ctl.on{display:block}
+#ctl .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#ctl .doc{background:#1b2027;border-radius:14px;padding:14px;margin-bottom:12px}
+#ctl .doc img{width:100%;border-radius:10px;margin-top:10px;background:#fff}
+#ctl .doc p{margin:4px 0 0;color:#b8c0ca}
+#ctl button{background:#2c333d;color:#fff}#ctl .t-ok{color:#9fc3d9;border-color:#9fc3d9}#ctl .t-none{color:#b8c0ca;border-color:#4a525d}
+#zoom{position:fixed;inset:0;background:#000;z-index:30;display:none;overflow:auto}
+#zoom.on{display:block}#zoom img{width:100%;display:block}
+#zoom button{position:fixed;top:12px;right:12px;background:#fffd;color:#000}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:40;display:none;max-width:90vw}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.stat div{background:#ffffff22;border-radius:10px;padding:6px 12px;font-size:14px}
+.stat b{font-family:"Barlow Condensed",sans-serif;font-size:24px;display:block;line-height:1}
+@media(prefers-reduced-motion:no-preference){.item,.veh{transition:background .15s}}
+</style>
+</head>
+<body>
+<header><div class="row"><div><h1>Mi garage</h1><p id="sub">Documentos, vencimientos y mantenciones</p></div></div>
+<div class="row"><div class="stat" id="stats"></div></div></header>
+<div id="inst" hidden></div>
+<main>
+<div class="chips" id="chips" role="group" aria-label="Filtrar por vehículo"></div>
+<section id="v-inicio"></section>
+<section id="v-docs" hidden></section>
+<section id="v-hist" hidden></section>
+<section id="v-veh" hidden></section>
+</main>
+<button class="pri fab" id="fab" hidden>+ Agregar</button>
+<nav id="nav">
+<button data-v="inicio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l3 2"/></svg>Inicio</button>
+<button data-v="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/></svg>Documentos</button>
+<button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>Mantenciones</button>
+<button data-v="veh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13l2-5h14l2 5v5h-3m-12 0H3v-5h18M7 18a2 2 0 1 0 0-.1M17 18a2 2 0 1 0 0-.1"/></svg>Vehículos</button>
+</nav>
+
+<dialog id="dlg"><form id="frm" novalidate>
+<div class="dlgbar"><h3 id="dlgT">Agregar</h3><button type="button" class="ghost" id="cerrar">Cerrar</button></div>
+<div id="fields" style="display:grid;gap:12px"></div>
+<div id="fotosBox" hidden>
+<div id="fotosPrev"></div>
+<p class="note" id="upNote"></p>
+</div>
+<div class="dlgbar"><button type="button" class="ghost" id="borrar" hidden>Eliminar</button><button class="pri" id="guardar" style="flex:1">Guardar</button></div>
+</form></dialog>
+
+<div id="ctl" role="dialog" aria-label="Modo control"></div>
+<div id="zoom"><button type="button" id="zc">Cerrar</button><img alt="Documento ampliado" id="zi"></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const LIC='Licencia de conducir';
+const REQ=['Padrón del vehículo','Revisión técnica','Revisión de gases','Seguro obligatorio (SOAP)'];
+const DOCT=[...REQ,'Permiso de circulación','Otro seguro','Otro'];
+const MANT=['Cambio de aceite','Reparación','Neumáticos','Frenos','Cadena / kit de arrastre','Batería','Filtros','Mantención general','Otro'];
+const F={
+veh:[['nombre','Nombre (ej. Moto roja)','text'],['tipo','Tipo','select',['Moto','Auto']],['patente','Patente','text'],['marca','Marca y modelo','text'],['anio','Año','number'],['km','Kilometraje actual','number']],
+lic:[['numero','Número de licencia','text'],['clase','Clase (ej. A2, B)','text'],['emision','Fecha de emisión','date'],['vence','Próximo control (vencimiento)','date'],['notas','Notas','textarea']],
+doc:[['vehiculo','Vehículo','veh'],['tipo','Documento','select',DOCT],['numero','Número o póliza','text'],['emision','Fecha de emisión','date'],['vence','Fecha de vencimiento','date'],['notas','Notas','textarea']],
+man:[['vehiculo','Vehículo','veh'],['tipo','Tipo de trabajo','select',MANT],['fecha','Fecha','date'],['km','Kilometraje','number'],['taller','Taller o quién lo hizo','text'],['costo','Costo ($)','number'],['detalle','Qué se hizo','textarea'],['proxFecha','Próxima vez: fecha','date'],['proxKm','Próxima vez: a los km','number']]};
+const COL={veh:'vehiculos',doc:'documentos',man:'mantenciones',lic:'documentos'};
+const NAME={veh:'vehículo',doc:'documento',man:'mantención',lic:'licencia de conducir'};
+const S={veh:[],doc:[],man:[]},st={view:'inicio',filtro:''};
+let db=1,ready=0,form=null,loadMsg='Cargando tus datos…';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoy=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const pd=s=>{if(!s)return null;const[a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dias=s=>{const d=pd(s);return d?Math.round((d-hoy())/864e5):null};
+const fmt=s=>{const d=pd(s);return d?d.toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'}):'—'};
+const km=n=>n||n===0?Number(n).toLocaleString('es')+' km':'';
+const plata=n=>n?'$'+Number(n).toLocaleString('es'):'';
+const vname=id=>{const v=S.veh.find(x=>x.id===id);return v?v.nombre||v.patente||'Vehículo':'Tu licencia'};
+const vobj=id=>S.veh.find(x=>x.id===id);
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
+const enDias=n=>n===0?'hoy':n===1?'mañana':n===-1?'ayer':n>0?'en '+n+' días':'hace '+(-n)+' días';
+const isLic=d=>d.id==='licencia';
+const lic=()=>S.doc.find(isLic);
+const pasaFiltro=x=>!st.filtro||isLic(x)||x.vehiculo===st.filtro||(x.id===st.filtro);
+
+function estadoDoc(d){const n=dias(d.vence);if(n===null)return{c:'t-none',t:'Sin vencimiento',n:null};
+ if(n<0)return{c:'t-bad',t:'Vencido',n};if(n<=30)return{c:'t-warn',t:'Vence '+enDias(n),n};return{c:'t-ok',t:'Vigente',n}}
+function ultimos(){const m={};for(const x of S.man){const k=x.vehiculo+'|'+x.tipo;if(!m[k]||(x.fecha||'')>(m[k].fecha||''))m[k]=x}return Object.values(m)}
+function estadoMan(x){const v=vobj(x.vehiculo);const n=dias(x.proxFecha);const rest=x.proxKm&&v&&v.km?Number(x.proxKm)-Number(v.km):null;
+ if(n===null&&rest===null)return null;
+ if((n!==null&&n<0)||(rest!==null&&rest<=0))return{c:'t-bad',t:'Atrasada',n,rest};
+ if((n!==null&&n<=15)||(rest!==null&&rest<=500))return{c:'t-warn',t:'Pronto',n,rest};return{c:'t-ok',t:'Al día',n,rest}}
+function alertas(){const a=[];
+ for(const d of S.doc){const e=estadoDoc(d);if(e.n!==null&&e.n<=30)a.push({k:'doc',x:d,e,ord:e.n})}
+ for(const x of ultimos()){const e=estadoMan(x);if(e&&e.c!=='t-ok')a.push({k:'man',x,e,ord:e.n??(e.rest<=0?-1:10)})}
+ return a.filter(z=>pasaFiltro(z.x)).sort((p,q)=>p.ord-q.ord)}
+
+function thumbs(f){return(f||[]).map(p=>p.t==='pdf'?`<a class="pdf" href="${U(p.id)}" target="_blank" rel="noopener">PDF</a>`:`<img src="${U(p.id)}" alt="Foto" data-z="${esc(p.id)}" loading="lazy">`).join('')}
+
+function docItem(d,showVeh=true){const e=estadoDoc(d);return `<div class="item ${e.c==='t-bad'?'alert':e.c==='t-warn'?'alert w':''}"><div class="top"><div><h3>${esc(d.tipo)}</h3><p>${showVeh&&!isLic(d)?esc(vname(d.vehiculo))+' · ':''}${isLic(d)&&d.clase?'Clase '+esc(d.clase)+' · ':''}${d.vence?'vence '+fmt(d.vence):'sin fecha de vencimiento'}${d.numero?' · N° '+esc(d.numero):''}</p></div><span class="tag ${e.c}">${esc(e.t)}</span></div>${d.notas?`<p>${esc(d.notas)}</p>`:''}${d.fotos?.length?`<div class="thumbs">${thumbs(d.fotos)}</div>`:''}<div class="btns"><button class="ghost" data-ed="${isLic(d)?'lic':'doc'}:${esc(d.id)}">Editar</button>${d.vence?`<button class="ghost" data-ren="${esc(d.id)}">Lo renové</button>`:''}</div></div>`}
+function manItem(x,showVeh=true){const e=estadoMan(x);const prox=[x.proxFecha?fmt(x.proxFecha):'',x.proxKm?km(x.proxKm):''].filter(Boolean).join(' o ');
+ return `<div class="item"><div class="top"><div><h3>${esc(x.tipo)}</h3><p>${showVeh?esc(vname(x.vehiculo))+' · ':''}${fmt(x.fecha)}${x.km?' · '+km(x.km):''}${x.taller?' · '+esc(x.taller):''}${x.costo?' · '+plata(x.costo):''}</p></div>${e&&ultimos().includes(x)?`<span class="tag ${e.c}">${esc(e.t)}</span>`:''}</div>${x.detalle?`<p>${esc(x.detalle)}</p>`:''}${prox?`<p>Próxima vez: ${esc(prox)}</p>`:''}${x.fotos?.length?`<div class="thumbs">${thumbs(x.fotos)}</div>`:''}<div class="btns"><button class="ghost" data-ed="man:${esc(x.id)}">Editar</button></div></div>`}
+function ultimo(vid,pred){return S.man.filter(x=>x.vehiculo===vid&&pred(x)).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''))[0]}
+function vehCard(v){const ac=ultimo(v.id,x=>x.tipo==='Cambio de aceite');const rp=ultimo(v.id,x=>x.tipo!=='Cambio de aceite');
+ const docs=S.doc.filter(d=>d.vehiculo===v.id&&!isLic(d));const malos=docs.filter(d=>{const n=dias(d.vence);return n!==null&&n<=30}).length;
+ return `<div class="veh"><div class="top" style="display:flex;justify-content:space-between;gap:10px"><div><h3>${esc(v.nombre||v.tipo)}</h3><p class="note" style="margin:2px 0">${esc([v.tipo,v.marca,v.anio].filter(Boolean).join(' · '))}</p></div>${v.patente?`<span class="plate">${esc(v.patente)}</span>`:''}</div>
+ <div class="facts"><div><span>Kilometraje: </span><b>${v.km?km(v.km):'—'}</b></div><div><span>Último aceite: </span><b>${ac?fmt(ac.fecha)+(ac.km?' · '+km(ac.km):''):'sin registro'}</b></div><div><span>Último trabajo: </span><b>${rp?esc(rp.tipo)+' · '+fmt(rp.fecha):'sin registro'}</b></div><div><span>Documentos: </span><b>${docs.length}${malos?` · <span style="color:var(--red)">${malos} por vencer o vencidos</span>`:''}</b></div></div>
+ <div class="btns"><button class="pri" data-ctl="${esc(v.id)}">Mostrar documentos</button><button class="ghost" data-ed="veh:${esc(v.id)}">Editar</button></div></div>`}
+const empty=(t,b,k)=>`<div class="empty"><p>${t}</p>${b?`<button class="pri" data-new="${k}">${b}</button>`:''}</div>`;
+
+function render(){
+ const vs=S.veh;
+ $('chips').innerHTML=vs.length>1?[['','Todos'],...vs.map(v=>[v.id,v.nombre||v.patente||v.tipo])].map(([id,n])=>`<button type="button" data-f="${esc(id)}" aria-pressed="${st.filtro===id}">${esc(n)}</button>`).join(''):'';
+ const al=alertas();
+ $('stats').innerHTML=ready?[[vs.length,'vehículos'],[S.doc.length,'documentos'],[al.length,'avisos']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join(''):'';
+ const vf=vs.filter(v=>!st.filtro||v.id===st.filtro);
+ if(!ready){$('v-inicio').innerHTML=`<div class="empty" id="carga">${esc(loadMsg)}</div>`;return}
+ $('v-inicio').innerHTML=!vs.length?`<h2>Empieza por tus vehículos</h2>`+empty('Agrega tus motos y tu auto. Después escanea cada documento y anota las mantenciones.','Agregar vehículo','veh')+`<div class="note" style="margin-top:12px">¿Tienes un respaldo de otro celular? <label class="up" style="margin-top:6px">Restaurar respaldo<input type="file" id="rs" accept=".json,application/json"></label></div><p class="note" id="bkNote"></p>`:
+  `<h2>${al.length?'Requiere atención':'Todo al día'}</h2><div class="list">${al.length?al.map(z=>z.k==='doc'?docItem(z.x):`<div class="item alert ${z.e.c==='t-warn'?'w':''}"><div class="top"><div><h3>${esc(z.x.tipo)}</h3><p>${esc(vname(z.x.vehiculo))} · ${[z.e.n!==null?'toca '+enDias(z.e.n):'',z.e.rest!==null?(z.e.rest<=0?'pasado por '+km(-z.e.rest):'faltan '+km(z.e.rest)):''].filter(Boolean).join(' · ')}</p></div><span class="tag ${z.e.c}">${esc(z.e.t)}</span></div><div class="btns"><button class="ghost" data-hecho="${esc(z.x.id)}">Ya lo hice</button></div></div>`).join(''):`<div class="empty">Ningún documento vence en los próximos 30 días y no hay mantenciones pendientes.</div>`}</div>
+  <h2>Tus vehículos</h2><div class="vgrid">${vf.map(vehCard).join('')}</div>
+  <h2>Avisos en el celular</h2><div class="item"><p>Para recibir avisos aunque no abras la app, descarga un archivo de calendario con tus vencimientos y próximas mantenciones. Al abrirlo en el celular se agregan a tu calendario con aviso 30 días, 7 días y 1 día antes.</p><div class="btns"><button class="pri" id="ics">Agregar al calendario</button></div><p class="note" id="icsNote"></p></div>
+  <div class="item" style="margin-top:10px"><p>${notifTxt()}</p><div class="btns">${'Notification' in window&&Notification.permission==='default'?'<button class="pri" id="notif">Activar avisos</button>':''}</div></div>
+  <h2>Respaldo</h2><div class="item"><p>Tus datos y fotos se guardan solo en este celular. Haz un respaldo de vez en cuando y guárdalo en Drive, iCloud o envíatelo por WhatsApp. Si cambias de celular o borras el navegador, lo restauras desde aquí.</p><div class="btns"><button class="pri" id="bk">Hacer respaldo</button><label class="up">Restaurar respaldo<input type="file" id="rs" accept=".json,application/json"></label></div><p class="note" id="bkNote"></p></div>`;
+ const L=lic();
+ const ds=S.doc.filter(d=>!isLic(d)&&pasaFiltro(d)).sort((a,b)=>(a.vence||'9').localeCompare(b.vence||'9'));
+ $('v-docs').innerHTML=`<h2>Tu licencia de conducir</h2><div class="list">${L?docItem(L):empty('Sube tu licencia una sola vez. Aparece en el modo control de todos tus vehículos.','Agregar licencia','lic')}</div><h2>Documentos de los vehículos</h2>${vf.length&&ds.length?`<div class="btns" style="margin-bottom:12px">${vf.map(v=>`<button class="ghost" data-ctl="${esc(v.id)}">Modo control: ${esc(v.nombre||v.patente)}</button>`).join('')}</div>`:''}<div class="list">${ds.length?ds.map(d=>docItem(d)).join(''):empty('Aún no hay documentos. Escanea el anverso y el reverso del padrón, la revisión técnica, la revisión de gases y el seguro obligatorio de cada vehículo.','Agregar documento','doc')}</div>`;
+ const ms=S.man.filter(pasaFiltro).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+ $('v-hist').innerHTML=`<h2>Mantenciones y reparaciones</h2><div class="list">${ms.length?ms.map(x=>manItem(x)).join(''):empty('Anota aquí cada cambio de aceite y reparación, con el kilometraje. Así siempre sabrás cuándo fue la última vez.','Agregar mantención','man')}</div>`;
+ $('v-veh').innerHTML=`<h2>Vehículos</h2><div class="vgrid">${vf.length?vf.map(vehCard).join(''):''}</div>${vs.length?'':empty('Todavía no hay vehículos.','Agregar vehículo','veh')}`;
+ for(const k of ['inicio','docs','hist','veh'])$('v-'+k).hidden=st.view!==k;
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.v===st.view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ $('fab').hidden=!db;
+}
+
+/* ---------- formulario ---------- */
+function abrir(k,id,pre){
+ if(!db){toast('Sin conexión al almacenamiento');return}
+ if((k==='doc'||k==='man')&&!S.veh.length){k='veh'}
+ if(k==='lic')id=lic()?'licencia':null;
+ const x=id?{...(k==='lic'?S.doc:S[k]).find(z=>z.id===id)}:{...(pre||{})};
+ if(!id){if((k==='doc'||k==='man')&&!x.vehiculo)x.vehiculo=st.filtro||S.veh[0]?.id||'';if(k==='man'&&!x.fecha)x.fecha=iso(hoy());if(k==='man'&&!x.km&&vobj(x.vehiculo)?.km)x.km=vobj(x.vehiculo).km}
+ form={k,id:id||null,x,fotos:[...(x.fotos||[])],borrar:0};
+ $('dlgT').textContent=(id?'Editar ':'Agregar ')+NAME[k];
+ $('fields').innerHTML=F[k].map(([f,l,t,o])=>{const v=x[f]??'';const idf='f_'+f;
+  if(t==='select'||t==='veh'){const opts=t==='veh'?S.veh.map(z=>[z.id,z.nombre||z.patente]):[...o,...(v&&!o.includes(v)?[v]:[])].map(z=>[z,z]);
+   return `<label for="${idf}">${l}<select id="${idf}" name="${f}">${opts.map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join('')}</select></label>`}
+  if(t==='textarea')return `<label for="${idf}">${l}<textarea id="${idf}" name="${f}">${esc(v)}</textarea></label>`;
+  return `<label for="${idf}">${l}<input id="${idf}" name="${f}" type="${t}" value="${esc(v)}"${t==='number'?' inputmode="numeric" min="0"':''}></label>`}).join('');
+ $('fotosBox').hidden=k==='veh';$('upNote').textContent='';drawFotos();
+ $('borrar').hidden=!id;$('borrar').textContent='Eliminar';
+ $('dlg').showModal();snap();
+}
+const SIDES=[['anverso','Anverso (frente)'],['reverso','Reverso (atrás)']];
+const rmBtn=i=>`<button type="button" data-rm="${i}" class="ghost" style="min-height:36px">Quitar</button>`;
+const pic=p=>p.t==='pdf'?`<span class="pdf">PDF</span>`:`<img src="${U(p.id)}" alt="">`;
+function drawFotos(){const f=form.fotos;
+ if(form.k==='doc'||form.k==='lic'){const otras=f.map((p,i)=>[p,i]).filter(([p])=>!p.lado);
+  $('fotosPrev').innerHTML=`<p style="margin:0 0 8px;font-weight:600;font-size:14px;color:var(--mute)">Escaneo del documento</p><div class="slots">${SIDES.map(([l,n])=>{const i=f.findIndex(p=>p.lado===l);return `<div class="slot">${n}${i>=0?pic(f[i])+rmBtn(i):''}<label class="up">${i>=0?'Cambiar':'Subir '+l}<input type="file" accept="image/*,application/pdf" data-lado="${l}"></label></div>`}).join('')}</div>${otras.length?`<div class="thumbs" style="margin-top:8px">${otras.map(([p,i])=>`<span style="display:grid;gap:4px">${pic(p)}${rmBtn(i)}</span>`).join('')}</div>`:''}`}
+ else $('fotosPrev').innerHTML=`<p style="margin:0 0 8px;font-weight:600;font-size:14px;color:var(--mute)">Fotos o PDF (boleta, trabajo)</p><div class="thumbs" style="margin-bottom:8px">${f.map((p,i)=>`<span style="display:grid;gap:4px">${pic(p)}${rmBtn(i)}</span>`).join('')}</div><label class="up">Subir fotos<input type="file" accept="image/*,application/pdf" multiple data-lado=""></label>`}
+function leer(){const o={};for(const[f,,t]of F[form.k]){const e=$('f_'+f);if(!e)continue;let v=e.value.trim();if(t==='number')v=v===''?'':Number(v);o[f]=v}return o}
+async function guardar(ev){ev.preventDefault();if(!form)return;const k=form.k,o=leer();
+ if(k==='veh'&&!o.nombre&&!o.patente){toast('Ponle un nombre o la patente');return}
+ if(k==='man'&&!o.fecha){toast('Falta la fecha');return}
+ if(k!=='veh')o.fotos=form.fotos;
+ if(k==='lic'){o.tipo=LIC;o.vehiculo=''}
+ o.actualizado=new Date().toISOString();
+ const nid=k==='lic'?'licencia':form.id||uid();
+ $('guardar').disabled=true;
+ try{await DB.put(COL[k],nid,o);
+  if(k==='man'&&o.km){const v=vobj(o.vehiculo);if(v&&Number(o.km)>Number(v.km||0)){const{id,...r}=v;await DB.put('vehiculos',v.id,{...r,km:o.km,actualizado:new Date().toISOString()})}}
+  $('dlg').close();form=null;snap();await cargar();toast('Guardado')}
+ catch(e){toast(e?.name==='QuotaExceededError'?'El celular no tiene espacio para guardar':'No se pudo guardar. Intenta de nuevo.')}
+ finally{$('guardar').disabled=false}}
+async function borrar(){if(!form?.id)return;if(!form.borrar){form.borrar=1;$('borrar').textContent='Toca otra vez para eliminar';return}
+ try{await DB.del(COL[form.k],form.id);$('dlg').close();form=null;await cargar();toast('Eliminado')}catch(e){toast('No se pudo eliminar')}}
+async function comprimir(file){if(!file.type.startsWith('image/'))return file;
+ try{const b=await createImageBitmap(file);const s=Math.min(1,1800/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(x=>r(x||file),'image/jpeg',.82))}catch(e){return file}}
+async function subir(files,lado){
+ const list=[...files];let i=0;for(const f of list){i++;$('upNote').textContent=`Guardando ${i} de ${list.length}…`;
+  try{const pdf=f.type==='application/pdf';const b=await comprimir(f);const fid=uid();await DB.putFile(fid,b);URLS.set(fid,URL.createObjectURL(b));const o={id:fid,t:pdf?'pdf':'img'};if(lado){form.fotos=form.fotos.filter(p=>p.lado!==lado);o.lado=lado}form.fotos.push(o);drawFotos()}
+  catch(e){$('upNote').textContent='No se pudo guardar el archivo en el celular';return}}
+ $('upNote').textContent='Listo. Recuerda tocar Guardar.';snap()}
+
+/* ---------- acciones rápidas ---------- */
+function renovar(id){const d=S.doc.find(z=>z.id===id);if(!d)return;const v=pd(d.vence);const n=new Date(Math.max(v,hoy()));n.setFullYear(n.getFullYear()+1);
+ abrir(isLic(d)?'lic':'doc',id);$('f_emision').value=iso(hoy());$('f_vence').value=iso(n);form.fotos=[];drawFotos();$('upNote').textContent='Revisa la nueva fecha y escanea el anverso y reverso del documento nuevo.'}
+function hecho(id){const x=S.man.find(z=>z.id===id);if(!x)return;abrir('man',null,{vehiculo:x.vehiculo,tipo:x.tipo,taller:x.taller})}
+
+/* ---------- modo control ---------- */
+function control(vid){const v=vobj(vid);if(!v)return;const L=lic();const docs=[...(L?[L]:[]),...S.doc.filter(d=>d.vehiculo===vid&&!isLic(d))];
+ $('ctl').innerHTML=`<div class="head"><div><h1 style="font-size:30px">${esc(v.nombre||v.tipo)}</h1>${v.patente?`<span class="plate">${esc(v.patente)}</span>`:''}</div><button type="button" id="ctlX">Cerrar</button></div>
+ ${(()=>{const falt=[...(L?[]:[LIC]),...REQ.filter(t=>!docs.some(d=>d.tipo===t))];return falt.length?`<div class="doc" style="border-left:6px solid var(--red)"><h3>Falta subir</h3><p>${falt.map(esc).join(' · ')}</p></div>`:''})()}
+ ${docs.length?docs.sort((a,b)=>(isLic(a)?-1:REQ.indexOf(a.tipo)+1||99)-(isLic(b)?-1:REQ.indexOf(b.tipo)+1||99)).map(d=>{const e=estadoDoc(d);return `<div class="doc"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(d.tipo)}</h3><span class="tag ${e.c}">${esc(e.t)}</span></div><p>${d.numero?'N° '+esc(d.numero)+' · ':''}${d.vence?'Vence '+fmt(d.vence):''}</p>${[...(d.fotos||[])].sort((a,b)=>(a.lado==='reverso')-(b.lado==='reverso')).map(p=>(p.lado?`<p style="margin-top:10px">${p.lado==='anverso'?'Anverso':'Reverso'}</p>`:'')+(p.t==='pdf'?`<p><a style="color:#fff" href="${U(p.id)}" target="_blank" rel="noopener">Abrir PDF</a></p>`:`<img src="${U(p.id)}" alt="${esc(d.tipo)}" data-z="${esc(p.id)}">`)).join('')||'<p>Sin escaneo subido.</p>'}</div>`}).join(''):'<p>No hay documentos para este vehículo.</p>'}`;
+ $('ctl').classList.add('on');$('ctlX').focus()}
+
+/* ---------- calendario ---------- */
+function ics(){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mi garage//ES','CALSCALE:GREGORIAN'];const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const e=(uid,date,title,desc)=>{const d=date.replace(/-/g,'');const n=pd(date);n.setDate(n.getDate()+1);
+  L.push('BEGIN:VEVENT','UID:'+uid+'@mi-garage','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+iso(n).replace(/-/g,''),'SUMMARY:'+title.replace(/[,;\\]/g,' '),'DESCRIPTION:'+desc.replace(/[,;\\\n]/g,' '));
+  for(const t of['-P30D','-P7D','-P1D'])L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title.replace(/[,;\\]/g,' '),'TRIGGER:'+t,'END:VALARM');L.push('END:VEVENT')};
+ let n=0;for(const d of S.doc)if(d.vence&&dias(d.vence)>=-1){e('doc-'+d.id+'-'+d.vence,d.vence,'Vence '+d.tipo+' - '+vname(d.vehiculo),'Renovar '+d.tipo);n++}
+ for(const x of ultimos())if(x.proxFecha&&dias(x.proxFecha)>=-1){e('man-'+x.id+'-'+x.proxFecha,x.proxFecha,x.tipo+' - '+vname(x.vehiculo),'Toca '+x.tipo+(x.proxKm?' o a los '+x.proxKm+' km':''));n++}
+ L.push('END:VCALENDAR');return{txt:L.join('\r\n'),n}}
+async function bajarIcs(){const{txt,n}=ics();const note=$('icsNote');if(!n){note.textContent='No hay fechas futuras todavía. Agrega vencimientos o la próxima fecha de una mantención.';return}
+ try{await entregar(new File([txt],'mi-garage-vencimientos.ics',{type:'text/calendar'}));note.textContent=n+' fechas listas. Abre el archivo descargado para agregarlas a tu calendario. Si cambias fechas, descárgalo de nuevo.'}
+ catch(e){note.textContent='La descarga se canceló o no se permitió.'}}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',ev=>{const t=ev.target.closest('button,img,a');if(!t)return;const d=t.dataset;
+ if(d.v){st.view=d.v;render();scrollTo(0,0);snap()}
+ else if(d.f!==undefined){st.filtro=d.f;render();snap()}
+ else if(d.ed){const[k,id]=d.ed.split(':');abrir(k,id)}
+ else if(d.new)abrir(d.new);
+ else if(d.ctl)control(d.ctl);
+ else if(d.ren)renovar(d.ren);
+ else if(d.hecho)hecho(d.hecho);
+ else if(d.rm!==undefined){form.fotos.splice(+d.rm,1);drawFotos();snap()}
+ else if(d.z){$('zi').src=URLS.get(d.z)||'';$('zoom').classList.add('on')}
+ else if(t.id==='ctlX')$('ctl').classList.remove('on');
+ else if(t.id==='zc')$('zoom').classList.remove('on');
+ else if(t.id==='ics')bajarIcs();
+ else if(t.id==='fab')abrir(st.view==='docs'?'doc':st.view==='hist'?'man':st.view==='veh'?'veh':(S.veh.length?'man':'veh'));
+ else if(t.id==='cerrar'){$('dlg').close();form=null;snap()}
+ else if(t.id==='borrar')borrar()});
+$('frm').addEventListener('submit',guardar);
+$('fotosPrev').addEventListener('change',e=>{const t=e.target;if(t.files?.length)subir(t.files,t.dataset.lado||'')});
+$('frm').addEventListener('input',()=>snap());
+$('dlg').addEventListener('close',()=>{form=null;snap()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('zoom').classList.remove('on');$('ctl').classList.remove('on')}});
+
+/* ---------- almacenamiento en el celular (IndexedDB) ---------- */
+function snap(){}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const URLS=new Map();
+const U=id=>esc(URLS.get(id)||'');
+const DB=(()=>{let p;const open=()=>p||(p=new Promise((ok,ko)=>{const q=indexedDB.open('mi-garage',1);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('items');d.createObjectStore('files')};q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}));
+ const tx=async(st,mode,fn)=>{const d=await open();return new Promise((ok,ko)=>{const t=d.transaction(st,mode);let out;const r=fn(t.objectStore(st));if(r)r.onsuccess=()=>out=r.result;t.oncomplete=()=>ok(out);t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)})};
+ return{put:(c,id,o)=>tx('items','readwrite',s=>s.put(o,c+'/'+id)),del:(c,id)=>tx('items','readwrite',s=>s.delete(c+'/'+id)),
+  putFile:(id,b)=>tx('files','readwrite',s=>s.put(b,id)),getFile:id=>tx('files','readonly',s=>s.get(id)),
+  all:async()=>{const k=await tx('items','readonly',s=>s.getAllKeys()),v=await tx('items','readonly',s=>s.getAll());return k.map((x,i)=>[x,v[i]])},
+  fileKeys:()=>tx('files','readonly',s=>s.getAllKeys()),
+  clear:async()=>{await tx('items','readwrite',s=>s.clear());await tx('files','readwrite',s=>s.clear())}}})();
+const REV={vehiculos:'veh',documentos:'doc',mantenciones:'man'};
+async function cargar(){const n={veh:[],doc:[],man:[]};
+ for(const[k,v]of await DB.all()){const[c,id]=k.split('/');if(REV[c])n[REV[c]].push({...v,id})}
+ Object.assign(S,n);
+ const need=new Set([...S.doc,...S.man].flatMap(x=>(x.fotos||[]).map(p=>p.id)));
+ for(const id of need)if(!URLS.has(id)){const b=await DB.getFile(id);if(b)URLS.set(id,URL.createObjectURL(b))}
+ ready=1;render();avisar()}
+
+/* ---------- compartir / descargar ---------- */
+async function entregar(file){
+ if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:file.name});return}catch(e){if(e.name==='AbortError')throw e}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+
+/* ---------- respaldo ---------- */
+const b64=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(b)});
+async function respaldo(){const note=$('bkNote');note.textContent='Preparando respaldo…';
+ try{const items=(await DB.all()).map(([k,v])=>({k,v}));const files={};for(const id of await DB.fileKeys()){const b=await DB.getFile(id);if(b)files[id]=await b64(b)}
+  const f=new File([JSON.stringify({app:'mi-garage',v:1,fecha:new Date().toISOString(),items,files})],'mi-garage-respaldo-'+iso(hoy())+'.json',{type:'application/json'});
+  await entregar(f);note.textContent='Respaldo listo ('+Math.round(f.size/1024)+' KB). Guárdalo fuera del celular.'}
+ catch(e){note.textContent=e?.name==='AbortError'?'Respaldo cancelado.':'No se pudo crear el respaldo.'}}
+let pendRs=null;
+async function leerRespaldo(file){const note=$('bkNote');
+ try{const j=JSON.parse(await file.text());if(j.app!=='mi-garage'||!Array.isArray(j.items))throw 0;pendRs=j;
+  note.innerHTML=`Respaldo del ${esc(fmt(String(j.fecha).slice(0,10)))} con ${j.items.length} registros. Esto reemplaza lo que tienes ahora en este celular. <button class="pri" id="rsOk" style="margin-top:8px">Restaurar ahora</button>`}
+ catch(e){pendRs=null;note.textContent='Ese archivo no es un respaldo de Mi garage.'}}
+async function restaurar(){const j=pendRs;if(!j)return;pendRs=null;const note=$('bkNote');note.textContent='Restaurando…';
+ try{await DB.clear();for(const{k,v}of j.items)if(typeof k==='string'&&v&&typeof v==='object'){const[c,id]=k.split('/');await DB.put(c,id,v)}
+  for(const[id,d]of Object.entries(j.files||{})){const r=await fetch(d);await DB.putFile(id,await r.blob())}
+  URLS.forEach(u=>URL.revokeObjectURL(u));URLS.clear();await cargar();toast('Respaldo restaurado')}
+ catch(e){note.textContent='No se pudo restaurar el respaldo.'}}
+
+/* ---------- avisos del celular ---------- */
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function notifTxt(){if(!('Notification' in window))return isIOS&&!standalone?'Para recibir avisos en el iPhone, primero instala la app en la pantalla de inicio (abajo te explico cómo) y ábrela desde ahí.':'Este navegador no permite avisos. Usa el calendario de arriba.';
+ if(Notification.permission==='granted')return 'Avisos activados: cada vez que abras la app te aviso con una notificación si algo vence pronto.';
+ if(Notification.permission==='denied')return 'Bloqueaste los avisos de la app. Puedes activarlos en los ajustes del celular.';
+ return 'Activa los avisos para que la app te mande una notificación cuando algo esté por vencer.'}
+async function avisar(){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const a=alertas();if(!a.length)return;
+ const k='mg-aviso',t=iso(hoy());if(localStorage.getItem(k)===t)return;
+ const body=a.slice(0,4).map(z=>(z.k==='doc'?z.x.tipo:z.x.tipo)+' · '+vname(z.x.vehiculo)+' · '+z.e.t).join('\n')+(a.length>4?'\ny '+(a.length-4)+' más':'');
+ const reg=await navigator.serviceWorker?.ready;if(reg)await reg.showNotification('Mi garage: '+a.length+(a.length>1?' avisos':' aviso'),{body,icon:'icon-192.png',badge:'icon-192.png',tag:'mi-garage'});else new Notification('Mi garage',{body});
+ localStorage.setItem(k,t)}catch(e){}}
+
+/* ---------- instalar ---------- */
+let instEv=null;
+function inst(){const e=$('inst');if(standalone){e.hidden=true;return}
+ e.hidden=false;e.innerHTML=instEv?`<p>Instala Mi garage en tu celular para usarla como una app, aunque no tengas internet.</p><button class="pri" id="instBtn">Instalar app</button>`:
+  isIOS?`<p><b>Instálala en tu iPhone:</b> abre esta página en Safari, toca el botón Compartir (el cuadrado con la flecha hacia arriba) y elige <b>Agregar a inicio</b>.</p>`:
+  `<p><b>Instálala en tu celular:</b> en Chrome toca el menú ⋮ y elige <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>.</p>`}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;inst()});
+addEventListener('appinstalled',()=>{instEv=null;$('inst').hidden=true});
+
+document.addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t)return;
+ if(t.id==='bk')respaldo();else if(t.id==='rsOk')restaurar();
+ else if(t.id==='notif'){try{await Notification.requestPermission()}catch(e){}render();localStorage.removeItem('mg-aviso');avisar()}
+ else if(t.id==='instBtn'&&instEv){instEv.prompt();await instEv.userChoice.catch(()=>0);instEv=null;inst()}});
+document.addEventListener('change',e=>{if(e.target.id==='rs'&&e.target.files[0])leerRespaldo(e.target.files[0])});
+document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&ready&&(render(),avisar()));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+inst();
+cargar().catch(()=>{loadMsg='No se pudo abrir el almacenamiento del celular. Si estás en modo incógnito, ábrela en una ventana normal.';render()});
+}
+</script>
+</body>
+</html>
