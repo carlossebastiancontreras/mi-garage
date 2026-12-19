@@ -30,3 +30,10 @@ jobs:
           name: app-release-unsigned
           path: android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+      - name: Print bundle as base64 (for downloading from the job log)
+        run: |
+          sha256sum app/build/outputs/bundle/release/*.aab
+          echo "AAB-BASE64-BEGIN"
+          base64 -w 0 app/build/outputs/bundle/release/*.aab
+          echo
+          echo "AAB-BASE64-END"
